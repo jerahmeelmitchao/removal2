@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Promotion Status Prediction</title>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h2>🏢 Promotion Status Prediction</h2>
+
+    <p class="subtitle">
+      Enter the employee details below to generate a promotion prediction.
+    </p>
+
+    <form id="predictForm">
+
+      <!-- NUMERIC FIELDS -->
+      <div class="field">
+        <label>Age</label>
+        <input name="Age" type="number" step="any" required>
+      </div>
+
+      <div class="field">
+        <label>Monthly Income</label>
+        <input name="Monthly_Income" type="number" step="any" required>
+      </div>
+
+      <div class="field">
+        <label>Work Experience (Years)</label>
+        <input name="Work_Experience_Years" type="number" step="any" required>
+      </div>
+
+      <div class="field">
+        <label>Hours Worked Per Week</label>
+        <input name="Hours_Worked_Per_Week" type="number" step="any" required>
+      </div>
+
+      <div class="field">
+        <label>Performance Score</label>
+        <input name="Performance_Score" type="number" step="any" required>
+      </div>
+
+      <div class="field">
+        <label>Training Hours</label>
+        <input name="Training_Hours" type="number" step="any" required>
+      </div>
+
+      <div class="field">
+        <label>Projects Completed</label>
+        <input name="Projects_Completed" type="number" step="any" required>
+      </div>
+
+      <div class="field">
+        <label>Absence Days</label>
+        <input name="Absence_Days" type="number" step="any" required>
+      </div>
+
+
+      <!-- CATEGORICAL FIELDS -->
+      <div class="field">
+        <label>Department</label>
+        <select name="Department" required>
+          <option value="">Select Department</option>
+          <option>IT</option>
+          <option>HR</option>
+          <option>Finance</option>
+          <option>Operations</option>
+          <option>Marketing</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Employment Type</label>
+        <select name="Employment_Type" required>
+          <option value="">Select Type</option>
+          <option>Full-Time</option>
+          <option>Part-Time</option>
+          <option>Contract</option>
+          <option>Intern</option>
+        </select>
+      </div>
+
+
+      <div class="submit-row">
+        <button type="submit">Predict Promotion Status</button>
+      </div>
+
+    </form>
+
+    <div id="result"></div>
+
+  </div>
+
+
+  <script>
+    document.getElementById("predictForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+      });
+
+      const result = await res.json();
+
+      if (result.error) {
+        document.getElementById("result").innerHTML =
+          "<span style='color:red; font-weight:bold;'>" +
+          result.error +
+          "</span>";
+        return;
+      }
+
+      document.getElementById("result").innerHTML =
+        "Predicted Promotion Status: <span style='color:#2f6b2f; font-weight:bold;'>" +
+        result.prediction +
+        "</span>";
+    });
+  </script>
+
+</body>
+</html>
